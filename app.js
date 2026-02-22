@@ -226,6 +226,7 @@ async function shareIcon(icon, e) {
   } finally {
     btn.disabled = false;
     btn.style.opacity = "";
+    searchInput.focus();
   }
 }
 

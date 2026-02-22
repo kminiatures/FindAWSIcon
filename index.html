@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AWS Icon Finder</title>
+  <style>
+    /* ── Reset & Base ─────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #0f1117;
+      --surface: #1a1d27;
+      --surface2: #22263a;
+      --border: #2e3352;
+      --accent: #ff9900;
+      --accent-dim: #c47500;
+      --text: #e8eaf0;
+      --text-muted: #8b90a8;
+      --tag-svc: #1a3a5c;
+      --tag-res: #1a3a2a;
+      --tag-grp: #3a2a1a;
+      --tag-cat: #2a1a3a;
+      --radius: 10px;
+      --shadow: 0 4px 24px rgba(0,0,0,.4);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── Header ─────────────────────────────────── */
+    header {
+      background: linear-gradient(135deg, #0d111d 0%, #151b30 100%);
+      border-bottom: 1px solid var(--border);
+      padding: 20px 24px 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      backdrop-filter: blur(12px);
+    }
+    .header-inner {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+    .header-top {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .logo svg { flex-shrink: 0; }
+    .logo-text h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+    .logo-text p {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+    .header-actions {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    /* Language switch */
+    .lang-switcher {
+      display: flex;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .lang-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .lang-btn.active {
+      background: var(--accent);
+      color: #000;
+    }
+    .lang-btn:not(.active):hover {
+      background: var(--surface);
+      color: var(--text);
+    }
+
+    /* ── Search bar ──────────────────────────────── */
+    .search-wrap {
+      position: relative;
+    }
+    .search-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+    #searchInput {
+      width: 100%;
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 1rem;
+      padding: 12px 44px 12px 44px;
+      outline: none;
+      transition: border-color .2s, box-shadow .2s;
+    }
+    #searchInput::placeholder { color: var(--text-muted); }
+    #searchInput:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(255,153,0,.15);
+    }
+    .clear-btn {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 4px;
+      border-radius: 4px;
+      display: none;
+      line-height: 1;
+    }
+    .clear-btn:hover { color: var(--text); background: var(--surface); }
+    .clear-btn.visible { display: flex; align-items: center; }
+
+    /* ── Filters ─────────────────────────────────── */
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+      align-items: center;
+    }
+    .filter-group { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      line-height: 30px;
+    }
+    .filter-btn {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 12px;
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .filter-btn:hover { border-color: var(--accent); color: var(--text); }
+    .filter-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #000;
+      font-weight: 700;
+    }
+    .filter-sep {
+      width: 1px;
+      height: 24px;
+      background: var(--border);
+      align-self: center;
+    }
+    /* Category select */
+    #categorySelect {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      cursor: pointer;
+      outline: none;
+      max-width: 220px;
+    }
+    #categorySelect:focus { border-color: var(--accent); }
+    #categorySelect option { background: var(--surface2); }
+
+    /* ── Main layout ─────────────────────────────── */
+    main {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px 24px;
+    }
+    .results-meta {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-bottom: 16px;
+      height: 20px;
+    }
+
+    /* ── Icon Grid ───────────────────────────────── */
+    #iconGrid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 12px;
+    }
+    .icon-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      transition: border-color .15s, transform .15s, box-shadow .15s;
+      position: relative;
+      overflow: hidden;
+      text-decoration: none;
+      color: inherit;
+    }
+    .icon-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    }
+    .icon-card:active { transform: translateY(0); }
+    .icon-img-wrap {
+      width: 64px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+    }
+    .icon-img-wrap img {
+      width: 64px;
+      height: 64px;
+      object-fit: contain;
+      display: block;
+    }
+    .icon-name {
+      font-size: 0.72rem;
+      text-align: center;
+      color: var(--text);
+      line-height: 1.35;
+      word-break: break-word;
+      max-width: 100%;
+    }
+    .icon-name em {
+      font-style: normal;
+      color: var(--text-muted);
+      font-size: 0.68rem;
+      display: block;
+      margin-top: 2px;
+    }
+    .icon-type-badge {
+      position: absolute;
+      top: 7px;
+      right: 7px;
+      font-size: 0.6rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+    }
+    .badge-service  { background: var(--tag-svc); color: #6ab4f5; }
+    .badge-resource { background: var(--tag-res); color: #6af5a0; }
+    .badge-group    { background: var(--tag-grp); color: #f5b66a; }
+    .badge-category { background: var(--tag-cat); color: #c46af5; }
+
+    /* Copy feedback */
+    .copy-toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--accent);
+      color: #000;
+      font-weight: 600;
+      font-size: 0.85rem;
+      padding: 10px 22px;
+      border-radius: 50px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity .2s, transform .2s;
+      z-index: 9999;
+    }
+    .copy-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* ── Modal / Detail ──────────────────────────── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.7);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: var(--shadow);
+      position: relative;
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 1.3rem;
+      line-height: 1;
+      padding: 4px 8px;
+      border-radius: 6px;
+    }
+    .modal-close:hover { background: var(--surface2); color: var(--text); }
+    .modal-icon {
+      width: 96px;
+      height: 96px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 20px;
+    }
+    .modal-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      text-align: center;
+      margin-bottom: 6px;
+    }
+    .modal-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .modal-path {
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-family: monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      word-break: break-all;
+      margin-bottom: 16px;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .modal-btn {
+      flex: 1;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      cursor: pointer;
+      transition: all .15s;
+      white-space: nowrap;
+    }
+    .modal-btn:hover { border-color: var(--accent); }
+    .modal-btn.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #000;
+    }
+    .modal-btn.primary:hover { background: #e08800; }
+
+    /* ── Share button ────────────────────────────── */
+    .share-btn {
+      position: absolute;
+      bottom: 8px;
+      right: 8px;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 6px;
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: opacity .15s, color .15s, border-color .15s, background .15s;
+      padding: 0;
+    }
+    .icon-card:hover .share-btn { opacity: 1; }
+    .share-btn:hover {
+      color: var(--accent);
+      border-color: var(--accent);
+      background: var(--surface);
+    }
+
+    /* ── Empty state ─────────────────────────────── */
+    .empty-state {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--text-muted);
+      display: none;
+    }
+    .empty-state svg { opacity: .3; margin-bottom: 16px; }
+    .empty-state p { font-size: 1rem; }
+
+    /* ── Loading ─────────────────────────────────── */
+    .loading {
+      text-align: center;
+      padding: 80px 20px;
+      color: var(--text-muted);
+    }
+
+    /* ── Responsive ──────────────────────────────── */
+    @media (max-width: 600px) {
+      header { padding: 14px 16px 12px; }
+      main { padding: 16px; }
+      #iconGrid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; }
+      .filters { gap: 6px; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="header-top">
+        <div class="logo">
+          <!-- AWS-like logo mark -->
+          <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+            <rect width="36" height="36" rx="8" fill="#232f3e"/>
+            <path d="M10 23.5c2.5 1.5 5.5 2.5 8 2.5s5.5-1 8-2.5" stroke="#ff9900" stroke-width="2" stroke-linecap="round" fill="none"/>
+            <path d="M18 10v10M13 14l5-4 5 4" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+          </svg>
+          <div class="logo-text">
+            <h1 id="uiTitle">AWS Icon Finder</h1>
+            <p id="uiSubtitle">Search 777 icons across all services</p>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="lang-switcher">
+            <button class="lang-btn active" data-lang="en">EN</button>
+            <button class="lang-btn" data-lang="ja">JA</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="search-wrap">
+        <span class="search-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </span>
+        <input
+          id="searchInput"
+          type="text"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button class="clear-btn" id="clearBtn" aria-label="Clear">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+            <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+
+      <div class="filters">
+        <span class="filter-label" id="uiTypeLabel">Type:</span>
+        <div class="filter-group" id="typeFilters">
+          <button class="filter-btn active" data-type="all"   id="filterAll">All</button>
+          <button class="filter-btn"        data-type="service"   id="filterSvc">Services</button>
+          <button class="filter-btn"        data-type="resource"  id="filterRes">Resources</button>
+          <button class="filter-btn"        data-type="group"     id="filterGrp">Groups</button>
+          <button class="filter-btn"        data-type="category"  id="filterCat">Categories</button>
+        </div>
+        <div class="filter-sep"></div>
+        <span class="filter-label" id="uiCatLabel">Category:</span>
+        <select id="categorySelect"></select>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <div class="results-meta" id="resultsMeta"></div>
+    <div id="iconGrid"><div class="loading" id="uiLoading">Loading…</div></div>
+    <div class="empty-state" id="emptyState">
+      <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <p id="uiNoResults">No icons found</p>
+    </div>
+  </main>
+
+  <!-- Detail Modal -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="modal">
+      <button class="modal-close" id="modalClose">✕</button>
+      <img class="modal-icon" id="modalImg" src="" alt="" />
+      <div class="modal-name" id="modalName"></div>
+      <div class="modal-meta" id="modalMeta"></div>
+      <div class="modal-path" id="modalPath"></div>
+      <div class="modal-actions">
+        <button class="modal-btn" id="btnCopyName"></button>
+        <button class="modal-btn" id="btnCopyPath"></button>
+        <a class="modal-btn primary" id="btnDownload" download>Download SVG</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Copy toast -->
+  <div class="copy-toast" id="copyToast"></div>
+
+  <!-- Data -->
+  <script src="icons-data.js"></script>
+  <!-- Fuse.js — lightweight fuzzy search (~24 KB) -->
+  <script src="https://cdn.jsdelivr.net/npm/fuse.js@7.0.0/dist/fuse.min.js"></script>
+  <!-- App logic -->
+  <script src="app.js"></script>
+
+</body>
+</html>

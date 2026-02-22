@@ -178,20 +178,54 @@ function renderCard(icon) {
 async function shareIcon(icon, e) {
   e.stopPropagation();
   const t = I18N[lang];
+  const btn = e.currentTarget;
+
   if (!navigator.share) {
     navigator.clipboard.writeText(icon.name);
     showToast(t.shareNotSupported);
     return;
   }
+
+  // Show loading state
+  btn.disabled = true;
+  btn.style.opacity = "0.5";
+
   try {
-    await navigator.share({
-      title: `AWS Icon: ${icon.name}`,
-      text: `${icon.name} (${icon.category})`,
-      url: window.location.href,
-    });
+    // タグから別名を抽出（名前・カテゴリ・名前の構成単語は除外）
+    const nameWords = new Set(icon.name.toLowerCase().split(/\s+/));
+    const aliases = (icon.tags || [])
+      .filter((tag) => tag !== icon.name && tag !== icon.category && !nameWords.has(tag.toLowerCase()))
+      .join(", ");
+    const shareText = aliases
+      ? `${icon.name} (${icon.category})\n${aliases}`
+      : `${icon.name} (${icon.category})`;
+
+    const filename = icon.path.split("/").pop();
+    const response = await fetch(icon.path);
+    const blob = await response.blob();
+    const file = new File([blob], filename, { type: "image/svg+xml" });
+
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      // SVG ファイルを直接共有
+      await navigator.share({
+        files: [file],
+        title: `AWS Icon: ${icon.name}`,
+        text: shareText,
+      });
+    } else {
+      // ファイル共有非対応 — テキスト + URL にフォールバック
+      await navigator.share({
+        title: `AWS Icon: ${icon.name}`,
+        text: shareText,
+        url: window.location.href,
+      });
+    }
     showToast(t.shared);
   } catch (err) {
     if (err.name !== "AbortError") console.error(err);
+  } finally {
+    btn.disabled = false;
+    btn.style.opacity = "";
   }
 }
 
